@@ -65,6 +65,44 @@ cd frontend
 npm run dev
 ```
 
+## Publicar em um servidor
+
+Precisa de um servidor Linux com Docker e a porta 80 livre e aberta. O `compose.prod.yaml` publica a aplicação na porta 80 e fecha o acesso externo ao banco.
+
+1. Na sua máquina, envie a versão commitada:
+
+   ```sh
+   git archive main | ssh usuario@servidor 'mkdir -p todolist && tar x -C todolist'
+   ```
+
+2. No servidor, crie o `.env` uma única vez:
+
+   ```sh
+   cd todolist
+   printf 'COMPOSE_FILE=compose.yaml:compose.prod.yaml\nMYSQL_PASSWORD=%s\nJwt__Chave=%s\n' \
+     "$(openssl rand -hex 24)" "$(openssl rand -base64 32)" > .env
+   chmod 600 .env
+   ```
+
+   Não gere o arquivo de novo depois: o banco mantém a senha da primeira execução.
+
+3. Suba a aplicação e confira os serviços. O `migracoes` deve aparecer como "Exited (0)":
+
+   ```sh
+   docker compose up -d --build
+   docker compose ps -a
+   ```
+
+Abra `http://ip-do-servidor`.
+
+Para atualizar, salve o banco e repita os passos 1 e 3:
+
+```sh
+docker compose exec -T mysql sh -c 'mysqldump --no-tablespaces -utodolist -p"$MYSQL_PASSWORD" todolist' > backup.sql
+```
+
+O acesso é por HTTP: senhas e sessões trafegam sem criptografia. Também não há limite de tentativas de login. Antes de abrir o sistema a outras pessoas, inclua HTTPS e esse limite.
+
 ## Testes
 
 Os testes da API criam um MySQL temporário em contêiner, então o Docker precisa estar em execução:
