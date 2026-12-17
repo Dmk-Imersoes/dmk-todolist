@@ -1,0 +1,537 @@
+/* Tokens e regras de specs/design-uiux.md. */
+:root {
+  --cor-fundo: #F7F5F7;
+  --cor-superficie: #FFFFFF;
+  --cor-texto: #221C21;
+  --cor-texto-secundario: #645B62;
+  --cor-divisoria: #E3DDE2;
+  --cor-borda-campo: #8C828A;
+  --cor-primaria: #6B2A58;
+  --cor-primaria-hover: #541F45;
+  --cor-perigo: #B3261E;
+  --cor-perigo-hover: #8F1D17;
+  --cor-perigo-fundo: #FCEBEA;
+
+  --cor-pendente: #7A4B00;
+  --cor-pendente-fundo: #FDF0D5;
+  --cor-andamento: #1F4E99;
+  --cor-andamento-fundo: #E4EDFB;
+  --cor-concluida: #23643A;
+  --cor-concluida-fundo: #E2F3E7;
+
+  --fonte: "Figtree Variable", system-ui, sans-serif;
+
+  --raio-controle: 8px;
+  --raio-cartao: 12px;
+  --sombra-flutuante: 0 8px 24px rgb(34 28 33 / 0.18);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font: 400 1rem/1.5 var(--fonte);
+}
+
+h1 {
+  margin: 0 0 24px;
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 700;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--cor-primaria);
+  font-weight: 600;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: 2px;
+}
+
+.cartao {
+  padding: 24px;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-divisoria);
+  border-radius: var(--raio-cartao);
+}
+
+/* Botões */
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--raio-controle);
+  font: 600 0.875rem/1.25rem var(--fonte);
+  cursor: pointer;
+  transition: background-color 150ms;
+}
+
+.botao:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.botao-principal {
+  background: var(--cor-primaria);
+  color: #fff;
+}
+
+.botao-principal:hover:enabled {
+  background: var(--cor-primaria-hover);
+}
+
+.botao-secundario {
+  background: var(--cor-superficie);
+  border-color: var(--cor-borda-campo);
+  color: var(--cor-texto);
+}
+
+.botao-secundario:hover:enabled {
+  background: var(--cor-fundo);
+}
+
+.botao-perigo {
+  background: var(--cor-perigo);
+  color: #fff;
+}
+
+.botao-perigo:hover:enabled {
+  background: var(--cor-perigo-hover);
+}
+
+.acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.botao-icone {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--raio-controle);
+  background: none;
+  color: var(--cor-texto-secundario);
+  cursor: pointer;
+}
+
+.botao-icone:hover:enabled {
+  color: var(--cor-texto);
+}
+
+.botao-icone:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Campos */
+
+.campo label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+}
+
+.campo-controle {
+  position: relative;
+}
+
+.campo input,
+.campo textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--cor-borda-campo);
+  border-radius: var(--raio-controle);
+  background: var(--cor-superficie);
+  color: inherit;
+  font: inherit;
+}
+
+.campo textarea {
+  display: block;
+  resize: vertical;
+}
+
+.campo [aria-invalid] {
+  border-color: var(--cor-perigo);
+}
+
+.campo input:has(+ .botao-icone) {
+  padding-right: 48px;
+}
+
+.campo .botao-icone {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+.campo-ajuda,
+.campo-erro {
+  margin-top: 4px;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--cor-texto-secundario);
+}
+
+.campo-erro {
+  display: flex;
+  gap: 4px;
+  color: var(--cor-perigo);
+}
+
+.campo-erro svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+/* Avisos */
+
+.aviso {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 12px;
+  border-radius: var(--raio-controle);
+}
+
+.aviso svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.aviso-erro {
+  background: var(--cor-perigo-fundo);
+  color: var(--cor-perigo);
+}
+
+.aviso-info {
+  background: var(--cor-fundo);
+  border: 1px solid var(--cor-divisoria);
+}
+
+/* Login e cadastro */
+
+.acesso {
+  max-width: 448px;
+  margin: 0 auto;
+  padding: 48px 24px;
+}
+
+.acesso-marca {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  font-size: 1.0625rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+}
+
+.acesso form {
+  display: grid;
+  gap: 16px;
+}
+
+.acesso-lembrete,
+.acesso-troca {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.acesso-troca {
+  margin-top: 24px;
+}
+
+/* Tarefas */
+
+.cabecalho {
+  background: var(--cor-superficie);
+  border-bottom: 1px solid var(--cor-divisoria);
+}
+
+.cabecalho-conteudo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 768px;
+  margin: 0 auto;
+  padding: 12px 24px;
+}
+
+.cabecalho-nome {
+  font-weight: 600;
+}
+
+.cabecalho-usuario {
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+  color: var(--cor-texto-secundario);
+}
+
+.conteudo {
+  max-width: 768px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+.cabecalho .aviso {
+  max-width: 720px;
+  margin: 0 auto 12px;
+}
+
+.conteudo h1:focus {
+  outline: none;
+}
+
+.formulario-tarefa {
+  display: grid;
+  gap: 16px;
+}
+
+.formulario-tarefa .aviso {
+  margin: 0;
+}
+
+.formulario-tarefa-rodape {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.formulario-tarefa-rodape .acoes {
+  margin-left: auto;
+}
+
+.estado {
+  padding: 32px 0;
+  text-align: center;
+}
+
+.lista {
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-divisoria);
+  border-radius: var(--raio-cartao);
+}
+
+.item {
+  padding: 16px 24px;
+}
+
+.item + .item {
+  border-top: 1px solid var(--cor-divisoria);
+}
+
+.item-topo {
+  display: flex;
+  align-items: flex-start;
+}
+
+.item h2,
+.dialogo h2 {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+}
+
+.item h2 {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 8px 10px 0;
+  overflow-wrap: anywhere;
+}
+
+.item .item-concluido {
+  color: var(--cor-texto-secundario);
+}
+
+.item-descricao {
+  color: var(--cor-texto-secundario);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.item-situacao {
+  margin-top: 12px;
+}
+
+.item .aviso {
+  margin: 12px 0 0;
+}
+
+/* Seletor de situação */
+
+.situacao {
+  position: relative;
+  width: fit-content;
+}
+
+.situacao svg {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  left: 12px;
+  pointer-events: none;
+}
+
+.situacao svg:last-child {
+  right: 12px;
+  left: auto;
+}
+
+.situacao select {
+  min-height: 44px;
+  padding: 8px 40px;
+  border: 0;
+  border-radius: 22px;
+  background: none;
+  color: inherit;
+  font: 600 0.875rem/1.25rem var(--fonte);
+  appearance: none;
+  cursor: pointer;
+}
+
+.situacao select:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.situacao option {
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+}
+
+.situacao-pendente {
+  color: var(--cor-pendente);
+}
+
+.situacao-pendente select {
+  background: var(--cor-pendente-fundo);
+}
+
+.situacao-andamento {
+  color: var(--cor-andamento);
+}
+
+.situacao-andamento select {
+  background: var(--cor-andamento-fundo);
+}
+
+.situacao-concluida {
+  color: var(--cor-concluida);
+}
+
+.situacao-concluida select {
+  background: var(--cor-concluida-fundo);
+}
+
+/* Evita o zoom automático do Safari no iPhone. */
+@media (pointer: coarse) {
+  .situacao select {
+    font-size: 1rem;
+  }
+}
+
+/* Diálogo */
+
+.dialogo {
+  width: min(400px, calc(100% - 32px));
+  padding: 24px;
+  border: 0;
+  border-radius: var(--raio-cartao);
+  background: var(--cor-superficie);
+  color: inherit;
+  box-shadow: var(--sombra-flutuante);
+}
+
+.dialogo::backdrop {
+  background: rgb(34 28 33 / 0.5);
+}
+
+.dialogo p {
+  margin: 8px 0 24px;
+  overflow-wrap: anywhere;
+}
+
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 599px) {
+  .formulario-tarefa-rodape {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .formulario-tarefa-rodape .acoes {
+    width: 100%;
+  }
+
+  .formulario-tarefa-rodape .botao {
+    flex: 1;
+  }
+
+  .item {
+    padding: 12px 16px;
+  }
+
+  .acesso {
+    padding: 32px 16px;
+  }
+
+  .cartao {
+    padding: 16px;
+  }
+
+  .cabecalho-conteudo {
+    padding: 12px 16px;
+  }
+
+  .cabecalho-nome {
+    display: none;
+  }
+
+  .conteudo {
+    padding: 24px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .botao {
+    transition: none;
+  }
+}
