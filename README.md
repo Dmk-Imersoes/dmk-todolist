@@ -67,7 +67,7 @@ npm run dev
 
 ## Publicar em um servidor
 
-Precisa de um servidor Linux com Docker e a porta 80 livre e aberta. O `compose.prod.yaml` publica a aplicação na porta 80 e a API na 5080, e fecha o acesso externo ao banco. As telas não usam a porta 5080. O Docker publica portas sem passar pelo `ufw`; para bloquear a 5080, use o firewall do provedor ou remova o mapeamento do arquivo.
+Precisa de um servidor Linux com Docker e a porta 3000 livre e aberta. O `compose.prod.yaml` publica a aplicação na porta 3000 e a API na 5080, e fecha o acesso externo ao banco. As telas não usam a porta 5080. O Docker publica portas sem passar pelo `ufw`; para bloquear a 5080, use o firewall do provedor ou remova o mapeamento do arquivo.
 
 1. Na sua máquina, envie a versão commitada:
 
@@ -93,7 +93,7 @@ Precisa de um servidor Linux com Docker e a porta 80 livre e aberta. O `compose.
    docker compose ps -a
    ```
 
-Abra `http://ip-do-servidor`.
+Abra `http://ip-do-servidor:3000`.
 
 Para atualizar, salve o banco e repita os passos 1 e 3:
 
