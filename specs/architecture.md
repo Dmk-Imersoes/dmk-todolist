@@ -113,6 +113,7 @@ O logout apaga o cookie. Como a API não guarda os tokens emitidos, um token cop
 
 - **Produção:** front-end e API ficam no mesmo domínio, com um proxy reverso que envia `/api` para a API. O acesso é feito por HTTPS. Com isso, o cookie funciona sem configuração de CORS.
 - **Desenvolvimento:** o proxy do Vite encaminha `/api` para a API local, reproduzindo o mesmo arranjo.
+- **Docker Compose:** sobe a aplicação completa para uso local, em `http://localhost:8080`. Um Nginx entrega o front-end e encaminha `/api` para a API, que não fica exposta fora do Docker. As migrations são aplicadas por um contêiner próprio antes de a API iniciar.
 - **Banco:** a estrutura é criada e alterada somente por migrations.
 
 ## 8. Testes

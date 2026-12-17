@@ -1,4 +1,11 @@
-# Banco de dados para desenvolvimento.
+# Aplicação completa para uso local, em http://localhost:8080.
+# Para subir só o banco e rodar o código fora do Docker: docker compose up -d --wait mysql
+x-backend: &ambiente-backend
+  # Em produção, use Production e HTTPS: o cookie da sessão passa a exigir conexão segura.
+  ASPNETCORE_ENVIRONMENT: Development
+  ConnectionStrings__TodoList: "server=mysql;port=3306;database=todolist;user=todolist;password=${MYSQL_PASSWORD}"
+  Jwt__Chave: ${Jwt__Chave:?preencha Jwt__Chave no .env}
+
 services:
   mysql:
     image: mysql:8.4
@@ -15,6 +22,33 @@ services:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -utodolist -p$$MYSQL_PASSWORD"]
       interval: 3s
       retries: 40
+
+  migracoes:
+    build:
+      context: backend
+      target: migracoes
+    environment: *ambiente-backend
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  backend:
+    build:
+      context: backend
+      target: api
+    environment: *ambiente-backend
+    depends_on:
+      mysql:
+        condition: service_healthy
+      migracoes:
+        condition: service_completed_successfully
+
+  frontend:
+    build: frontend
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - backend
 
 volumes:
   mysql:
