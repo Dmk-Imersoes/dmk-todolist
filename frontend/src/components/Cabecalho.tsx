@@ -25,7 +25,7 @@ export function Cabecalho({ usuario, aoSair }: Props) {
     <header className="cabecalho">
       <div className="cabecalho-conteudo">
         <img src="/logo.svg" alt="" width={32} height={32} />
-        <span className="cabecalho-nome">Lista de Tarefas</span>
+        <span className="cabecalho-nome">DMK TODO LIST</span>
         <span className="cabecalho-usuario">{usuario}</span>
         <button type="button" className="botao botao-secundario" onClick={encerrar} disabled={saindo}>
           <LogOut size={20} aria-hidden /> {saindo ? 'Saindo…' : 'Sair'}
