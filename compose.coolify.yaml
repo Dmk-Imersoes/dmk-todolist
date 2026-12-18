@@ -32,6 +32,8 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
+    # Sem isso, o Coolify aplica unless-stopped, o contêiner reinicia sem fim e a API não sobe.
+    restart: "no"
     exclude_from_hc: true
 
   backend:

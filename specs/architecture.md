@@ -152,7 +152,7 @@ O `compose.coolify.yaml` é independente do `compose.yaml` e difere dele nestes 
 - não publica portas, nem a do MySQL;
 - define `ASPNETCORE_ENVIRONMENT: Production` na API e nas migrations;
 - usa `restart: unless-stopped` no MySQL, na API e no front-end;
-- marca o serviço `migracoes` com `exclude_from_hc: true`, porque ele termina após aplicar as migrations e não deve ser tratado pelo Coolify como falha;
+- marca o serviço `migracoes` com `exclude_from_hc: true` e `restart: "no"`, porque ele termina após aplicar as migrations: não deve ser tratado pelo Coolify como falha nem reiniciado, senão a API nunca sobe;
 - mantém os `healthcheck` e os `depends_on`, para que a ordem seja MySQL saudável, migrations concluídas, API e front-end.
 
 **Variáveis de ambiente** cadastradas no Coolify, marcadas como segredo:
