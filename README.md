@@ -65,43 +65,35 @@ cd frontend
 npm run dev
 ```
 
-## Publicar em um servidor
+## Publicar em produção (Coolify)
 
-Precisa de um servidor Linux com Docker e a porta 3000 livre e aberta. O `compose.prod.yaml` publica a aplicação na porta 3000 e a API na 5080, e fecha o acesso externo ao banco. As telas não usam a porta 5080. O Docker publica portas sem passar pelo `ufw`; para bloquear a 5080, use o firewall do provedor ou remova o mapeamento do arquivo.
+A produção roda no Coolify, a partir do arquivo [compose.coolify.yaml](compose.coolify.yaml). Os detalhes estão na seção 7 de [specs/architecture.md](specs/architecture.md).
 
-1. Na sua máquina, envie a versão commitada:
-
-   ```sh
-   git archive main | ssh usuario@servidor 'mkdir -p todolist && tar x -C todolist'
-   ```
-
-2. No servidor, crie o `.env` uma única vez:
+1. No Coolify, crie um recurso a partir do repositório Git, com o tipo de build **Docker Compose**, a branch `main` e o arquivo `/compose.coolify.yaml`.
+2. Em **Environment Variables**, cadastre as duas variáveis como segredo. Gere os valores na sua máquina:
 
    ```sh
-   cd todolist
-   printf 'COMPOSE_FILE=compose.yaml:compose.prod.yaml\nMYSQL_PASSWORD=%s\nJwt__Chave=%s\n' \
-     "$(openssl rand -hex 24)" "$(openssl rand -base64 32)" > .env
-   chmod 600 .env
+   echo "MYSQL_PASSWORD=$(openssl rand -hex 24)"
+   echo "Jwt__Chave=$(openssl rand -base64 32)"
    ```
 
-   Não gere o arquivo de novo depois: o banco mantém a senha da primeira execução.
+   Não troque a `MYSQL_PASSWORD` depois da primeira publicação: o banco mantém a senha com que foi criado.
 
-3. Suba a aplicação e confira os serviços. O `migracoes` deve aparecer como "Exited (0)":
+3. Informe os domínios dos serviços, com `https://`. O DNS deles deve apontar para o servidor do Coolify:
+   - `frontend`: `https://fiaegui.website`
+   - `backend`: `https://api.fiaegui.website:8080` (o `:8080` é a porta do contêiner; o acesso público é pela 443)
+   - `mysql` e `migracoes` ficam sem domínio.
+4. Clique em **Deploy**. O serviço `migracoes` aplica as migrations e termina; os outros ficam em execução.
+5. Ative a publicação automática a cada push na `main` (GitHub App ou webhook do repositório).
+6. Em **Scheduled Tasks**, crie o backup diário no serviço `mysql`, com a frequência `0 3 * * *` e o comando:
 
    ```sh
-   docker compose up -d --build
-   docker compose ps -a
+   sh -c 'mysqldump --no-tablespaces -utodolist -p"$MYSQL_PASSWORD" todolist > /var/lib/mysql/backup-$(date +%u).sql'
    ```
 
-Abra `http://ip-do-servidor:3000`.
+   Ficam guardados os backups dos últimos 7 dias, no volume do banco. Copie-os para fora do servidor periodicamente.
 
-Para atualizar, salve o banco e repita os passos 1 e 3:
-
-```sh
-docker compose exec -T mysql sh -c 'mysqldump --no-tablespaces -utodolist -p"$MYSQL_PASSWORD" todolist' > backup.sql
-```
-
-O acesso é por HTTP: senhas e sessões trafegam sem criptografia. Também não há limite de tentativas de login. Antes de abrir o sistema a outras pessoas, inclua HTTPS e esse limite.
+Ainda não há limite de tentativas de login. Inclua-o antes de abrir o sistema a outras pessoas.
 
 ## Testes
 

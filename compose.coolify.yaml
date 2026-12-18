@@ -1,0 +1,56 @@
+# Aplicação em produção, publicada pelo Coolify como recurso do tipo Docker Compose.
+# Nenhum serviço publica porta: o domínio é cadastrado no serviço frontend (porta 80) e o
+# Traefik do Coolify cuida do HTTPS. MYSQL_PASSWORD e Jwt__Chave são cadastradas no Coolify.
+x-backend: &ambiente-backend
+  # Production faz o cookie da sessão exigir HTTPS.
+  ASPNETCORE_ENVIRONMENT: Production
+  ConnectionStrings__TodoList: "server=mysql;port=3306;database=todolist;user=todolist;password=${MYSQL_PASSWORD}"
+  Jwt__Chave: ${Jwt__Chave:?cadastre Jwt__Chave no Coolify}
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: todolist
+      MYSQL_USER: todolist
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?cadastre MYSQL_PASSWORD no Coolify}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -utodolist -p$$MYSQL_PASSWORD"]
+      interval: 3s
+      retries: 40
+    restart: unless-stopped
+
+  # Aplica as migrations e termina; o Coolify não deve tratar a saída como falha.
+  migracoes:
+    build:
+      context: backend
+      target: migracoes
+    environment: *ambiente-backend
+    depends_on:
+      mysql:
+        condition: service_healthy
+    exclude_from_hc: true
+
+  backend:
+    build:
+      context: backend
+      target: api
+    environment: *ambiente-backend
+    depends_on:
+      mysql:
+        condition: service_healthy
+      migracoes:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  frontend:
+    build: frontend
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  mysql:
